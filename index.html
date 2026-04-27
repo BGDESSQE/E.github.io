@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050508;
+    --surface: #0d0d12;
+    --surface2: #13131a;
+    --surface3: #1a1a24;
+    --border: rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.1);
+    --text: #f0f0f8;
+    --muted: #6b6b80;
+    --accent: #7c6aff;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,106,255,0.25);
+    --online: #3bca6d;
+    --idle: #f5a623;
+    --dnd: #f04747;
+    --offline: #4e4e5a;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(124,106,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 80% 90%, rgba(167,139,250,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 28px;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+    position: relative;
+  }
+  .card:hover { transform: translateY(-4px); }
+
+  /* ── BANNER ── */
+  .banner {
+    height: 120px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a0f3a 0%, #2a1060 40%, #0e1a40 70%, #0a0a1a 100%);
+  }
+  .banner-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 65% 30%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 55% 55%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 85%, rgba(255,255,255,0.35) 0%, transparent 100%);
+  }
+  .banner-glow {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 80px;
+    background: radial-gradient(ellipse, rgba(124,106,255,0.5) 0%, transparent 70%);
+    filter: blur(20px);
+  }
+
+  /* ── AVATAR AREA ── */
+  .avatar-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 20px;
+    margin-top: -44px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .avatar-ring {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--accent), #c084fc, #818cf8);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-img {
+    width: 82px;
+    height: 82px;
+    border-radius: 19px;
+    object-fit: cover;
+    background: var(--surface3);
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .avatar-skeleton {
+    width: 82px;
+    height: 82px;
+    border-radius: 19px;
+    flex-shrink: 0;
+  }
+
+  .status-pip {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid var(--surface);
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    transition: background 0.3s;
+  }
+  .status-pip.online  { background: var(--online);  box-shadow: 0 0 8px var(--online); }
+  .status-pip.idle    { background: var(--idle);    box-shadow: 0 0 8px var(--idle); }
+  .status-pip.dnd     { background: var(--dnd);     box-shadow: 0 0 8px var(--dnd); }
+  .status-pip.offline { background: var(--offline); }
+
+  /* ── SOCIAL ICONS ── */
+  .socials {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .social-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .social-btn:hover { color: var(--text); background: var(--surface2); border-color: var(--accent); transform: translateY(-2px); }
+
+  /* ── BODY ── */
+  .card-body { padding: 0 20px 24px; }
+
+  .display-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+  .username {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--accent2);
+    margin-top: 3px;
+    letter-spacing: 0.2px;
+  }
+  .bio {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 12px;
+    font-weight: 300;
+  }
+
+  /* ── BADGES ── */
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-purple { background: rgba(124,106,255,0.12); border-color: rgba(124,106,255,0.3); color: var(--accent2); }
+  .badge-green  { background: rgba(59,202,109,0.10); border-color: rgba(59,202,109,0.3); color: #5ee89c; }
+  .badge-blue   { background: rgba(96,165,250,0.10); border-color: rgba(96,165,250,0.3); color: #7fb5fb; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .status-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .status-text {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.75)} }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── ACTIVITY CARD ── */
+  .activity-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 10px;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .activity-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent), #c084fc);
+    border-radius: 0 2px 2px 0;
+  }
+  .activity-card:hover { background: var(--surface3); border-color: var(--border2); }
+
+  .activity-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--surface3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .activity-icon img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+
+  .activity-info { flex: 1; min-width: 0; }
+  .activity-name {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .activity-detail {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+  .activity-state {
+    font-size: 11px;
+    color: rgba(124,106,255,0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .activity-time {
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    font-weight: 300;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-top: 8px; }
+  .progress-bar {
+    height: 3px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #c084fc);
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .progress-time { font-size: 10px; color: var(--muted); font-weight: 300; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 28px 20px;
+    background: var(--surface2);
+    border: 1px dashed var(--border2);
+    border-radius: 16px;
+  }
+  .empty-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+    opacity: 0.4;
+  }
+  .empty-text {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  /* ── SKELETON ── */
+  @keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface3) 25%, var(--surface2) 50%, var(--surface3) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 6px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 10px;
+    color: #2e2e3a;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .footer-dot { width: 3px; height: 3px; border-radius: 50%; background: #2e2e3a; }
+
+  /* ── STATUS TAG ── */
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .status-tag .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .tag-online  { background: rgba(59,202,109,0.12); color: #5ee89c; }
+  .tag-online  .dot { background: var(--online); box-shadow: 0 0 4px var(--online); }
+  .tag-idle    { background: rgba(245,166,35,0.12); color: #f7bc5a; }
+  .tag-idle    .dot { background: var(--idle); box-shadow: 0 0 4px var(--idle); }
+  .tag-dnd     { background: rgba(240,71,71,0.12); color: #f87171; }
+  .tag-dnd     .dot { background: var(--dnd); box-shadow: 0 0 4px var(--dnd); }
+  .tag-offline { background: rgba(78,78,90,0.15); color: var(--muted); }
+  .tag-offline .dot { background: var(--offline); }
+
+  /* ── SPOTIFY ── */
+  .spotify-card {
+    background: linear-gradient(135deg, #0f1f0f 0%, #1a2e1a 100%);
+    border: 1px solid rgba(30,215,96,0.2);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .spotify-card::before {
+    content: '';
+    position: absolute; left:0; top:0; bottom:0; width:3px;
+    background: #1ed760;
+    border-radius: 0 2px 2px 0;
+  }
+  .spotify-art { width:56px; height:56px; border-radius:10px; object-fit:cover; flex-shrink:0; background:var(--surface3); }
+  .spotify-info { flex:1; min-width:0; }
+  .spotify-song { font-family:var(--font-display); font-size:14px; font-weight:600; color:var(--text); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spotify-artist { font-size:12px; color:rgba(30,215,96,0.8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spotify-icon { font-size:18px; color:#1ed760; flex-shrink:0; }
+  .music-bars { display:flex; align-items:flex-end; gap:2px; height:16px; }
+  .music-bar { width:3px; background:#1ed760; border-radius:1px; animation: musicBar 0.8s ease-in-out infinite alternate; }
+  .music-bar:nth-child(1) { height:6px;  animation-delay:0s; }
+  .music-bar:nth-child(2) { height:14px; animation-delay:0.15s; }
+  .music-bar:nth-child(3) { height:10px; animation-delay:0.3s; }
+  .music-bar:nth-child(4) { height:14px; animation-delay:0.1s; }
+  .music-bar:nth-child(5) { height:7px;  animation-delay:0.25s; }
+  @keyframes musicBar { from{transform:scaleY(0.4)} to{transform:scaleY(1)} }
+
+  /* ── CUSTOM STATUS ── */
+  .custom-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* ── CLOCK + WEATHER WIDGET ── */
+  .cw-widget {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .cw-divider { background: var(--border); align-self: stretch; margin: 14px 0; }
+  .cw-left, .cw-right { padding: 16px 18px; }
+  .cw-label { font-size:9px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; display:flex; align-items:center; gap:5px; }
+  .cw-label-dot { width:5px; height:5px; border-radius:50%; background:var(--accent); opacity:0.6; }
+  .cw-time { font-family:var(--font-display); font-size:34px; font-weight:800; letter-spacing:-1px; line-height:1; color:var(--text); }
+  .cw-date { font-size:11px; color:var(--muted); margin-top:5px; font-weight:300; }
+  .cw-location { font-size:9px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; display:flex; align-items:center; gap:4px; }
+  .cw-location-pin { color:#f04747; font-size:9px; }
+  .cw-temp-row { display:flex; align-items:center; gap:8px; }
+  .cw-temp { font-family:var(--font-display); font-size:34px; font-weight:800; letter-spacing:-1px; line-height:1; color:var(--text); }
+  .cw-condition { flex:1; min-width:0; }
+  .cw-condition-text { font-size:13px; font-weight:600; color:var(--text); line-height:1.2; }
+  .cw-condition-sub { font-size:10px; color:var(--muted); margin-top:1px; font-weight:300; }
+  .cw-weather-icon { font-size:20px; flex-shrink:0; opacity:0.85; }
+  .cw-details { display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .cw-detail-item { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); font-weight:300; }
+  .cw-detail-item i { font-size:10px; }
+  .cw-detail-item.hum i { color:#60a5fa; }
+  .cw-detail-item.wind i { color:#94a3b8; }
+
+  /* ── RESPONSIVE DESIGN ── */
+  @media (max-width: 480px) {
+    html, body { padding: 1rem 0.75rem; }
+    .wrapper { max-width: 100%; }
+    .card { border-radius: 24px; }
+    .banner { height: 100px; }
+    .avatar-row { margin-top: -36px; }
+    .avatar-ring { width: 72px; height: 72px; border-radius: 18px; }
+    .avatar-img { width: 66px; height: 66px; border-radius: 15px; }
+    .avatar-skeleton { width: 66px; height: 66px; border-radius: 15px; }
+    .status-pip { width: 16px; height: 16px; border-width: 2px; }
+    .socials { gap: 6px; }
+    .social-btn { width: 32px; height: 32px; font-size: 12px; }
+    .card-body { padding: 0 16px 20px; }
+    .display-name { font-size: 20px; }
+    .username { font-size: 12px; }
+    .bio { font-size: 12px; }
+    .badges { gap: 5px; }
+    .badge { font-size: 9px; padding: 3px 8px; }
+    .cw-widget { grid-template-columns: 1fr; }
+    .cw-divider { display: none; }
+    .cw-left, .cw-right { padding: 12px 14px; }
+    .cw-time { font-size: 28px; }
+    .cw-temp { font-size: 28px; }
+    .cw-label, .cw-location { font-size: 8px; }
+    .cw-detail-item { font-size: 10px; }
+    .activity-card { padding: 12px; }
+    .activity-icon { width: 48px; height: 48px; }
+    .activity-name { font-size: 12px; }
+    .activity-detail { font-size: 11px; }
+    .footer { font-size: 8px; }
+  }
+
+  @media (max-width: 768px) {
+    html, body { padding: 1.5rem 1rem; }
+    .wrapper { max-width: 100%; }
+    .display-name { font-size: 20px; }
+    .cw-time, .cw-temp { font-size: 30px; }
+  }
+
+  /* ── ANIMATIONS & TRANSITIONS ── */
+  @keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .card { animation: slideInDown 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .card-body > div:nth-child(1) { animation: fadeIn 0.4s ease-in-out 0.1s both; }
+  .badges { animation: fadeIn 0.4s ease-in-out 0.2s both; }
+  .cw-widget { animation: fadeIn 0.4s ease-in-out 0.3s both; }
+  .activity-card { animation: fadeIn 0.4s ease-in-out 0.4s both; }
+
+  .social-btn {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .social-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .social-btn:hover::before { transform: translateX(100%); }
+
+  /* ── SOCIAL LINKS SECTION ── */
+  .socials-section {
+    margin-top: 20px;
+  }
+  .socials-section .section-header {
+    margin-bottom: 14px;
+  }
+  .socials-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .social-link {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+  }
+  .social-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.3s;
+  }
+  .social-link:hover {
+    background: var(--surface3);
+    border-color: var(--accent2);
+    transform: translateY(-3px);
+  }
+  .social-link:hover::before { opacity: 0.1; }
+  .social-link i {
+    font-size: 16px;
+    color: var(--accent2);
+    min-width: 20px;
+  }
+  .social-link span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .social-link .handle {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  @media (max-width: 480px) {
+    .socials-grid { grid-template-columns: 1fr; }
+    .social-link { padding: 12px; }
+    .social-link i { font-size: 14px; }
+  }
+
+  /* ── ENHANCED VISUAL EFFECTS ── */
+  .card {
+    box-shadow: 
+      0 0 40px rgba(124, 106, 255, 0.1),
+      0 0 80px rgba(167, 139, 250, 0.05);
+  }
+
+  .card:hover {
+    box-shadow: 
+      0 0 50px rgba(124, 106, 255, 0.15),
+      0 0 100px rgba(167, 139, 250, 0.08);
+  }
+
+  .banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(13, 13, 18, 0.4) 100%);
+    pointer-events: none;
+  }
+
+  .activity-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .activity-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(124, 106, 255, 0) 0%, rgba(124, 106, 255, 0.03) 50%, rgba(124, 106, 255, 0) 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .activity-card:hover::after { opacity: 1; }
+
+  .badge {
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .badge:hover {
+    transform: translateY(-2px);
+  }
+
+  .status-pip {
+    animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .status-pip.online {
+    animation: statusPulseGreen 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes statusPulse {
+    0%, 100% { box-shadow: 0 0 8px currentColor; }
+    50% { box-shadow: 0 0 4px currentColor; }
+  }
+
+  @keyframes statusPulseGreen {
+    0%, 100% { box-shadow: 0 0 10px #3bca6d; }
+    50% { box-shadow: 0 0 5px #3bca6d; }
+  }
+
+  .divider {
+    position: relative;
+    margin: 20px 0;
+  }
+
+  .divider::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, 
+      transparent 0%,
+      var(--border2) 20%,
+      var(--border2) 80%,
+      transparent 100%);
+  }
+
+  /* Enhanced interaction states */
+  a, button {
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Text selection color */
+  ::selection {
+    background: var(--accent);
+    color: var(--surface);
+  }
+
+  /* ── CLOCK/WEATHER POLISH ── */
+  .cw-widget {
+    box-shadow: inset 0 0 30px rgba(124, 106, 255, 0.05);
+  }
+
+  .cw-widget:hover {
+    border-color: var(--border2);
+    box-shadow: 
+      inset 0 0 30px rgba(124, 106, 255, 0.08),
+      0 0 20px rgba(124, 106, 255, 0.05);
+  }
+
+  .cw-left, .cw-right {
+    transition: background 0.3s;
+  }
+
+  .cw-widget:hover .cw-left,
+  .cw-widget:hover .cw-right {
+    background: rgba(124, 106, 255, 0.02);
+  }
+
+  .cw-time, .cw-temp {
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .cw-label, .cw-location {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .cw-label-dot {
+    animation: labelPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes labelPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  .cw-weather-icon {
+    animation: weatherFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes weatherFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .cw-detail-item {
+    padding: 4px 8px;
+    background: rgba(124, 106, 255, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(124, 106, 255, 0.1);
+    transition: all 0.3s;
+  }
+
+  .cw-detail-item:hover {
+    background: rgba(124, 106, 255, 0.12);
+    border-color: rgba(124, 106, 255, 0.2);
+  }
+
+  @media (max-width: 480px) {
+    .cw-widget {
+      border-radius: 16px;
+    }
+    .cw-time, .cw-temp {
+      font-size: 26px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="card" id="profileCard">
+
+    <!-- Banner -->
+    <div class="banner">
+      <div class="banner-stars"></div>
+      <div class="banner-glow"></div>
+      <div style="position:absolute;top:10px;right:15px;width:60px;height:60px;background:radial-gradient(ellipse,rgba(167,139,250,0.2),transparent);border-radius:50%;blur:20px;"></div>
+    </div>
+
+    <!-- Avatar Row -->
+    <div class="avatar-row">
+      <div class="avatar-wrap">
+        <div class="avatar-ring" id="avatarRing">
+          <div class="avatar-skeleton skeleton" id="avatarSkeleton"></div>
+          <img class="avatar-img" id="avatarImg" src="" alt="Avatar">
+        </div>
+        <div class="status-pip offline" id="statusPip"></div>
+      </div>
+      <div class="socials">
+        <a href="https://github.com/BGDESSQE" target="_blank" rel="noopener" class="social-btn" title="GitHub"><i class="fab fa-github"></i></a>
+        <a href="https://www.instagram.com/sittichok_bunsinchai?igsh=MWdubDc2dDNlMjh5dw==" target="_blank" rel="noopener" class="social-btn" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://discord.com" target="_blank" rel="noopener" class="social-btn" title="Discord"><i class="fab fa-discord"></i></a>
+      </div>
+    </div>
+
+    <!-- Card Body -->
+    <div class="card-body">
+
+      <!-- Name -->
+      <div id="nameArea">
+        <div class="skeleton" style="width:160px;height:24px;margin-bottom:6px;"></div>
+        <div class="skeleton" style="width:100px;height:14px;"></div>
+      </div>
+
+      <!-- Bio -->
+      <p class="bio" id="bioText" style="display:none">
+        Full-stack Developer &amp; Designer.<br>
+        Building digital experiences that matter. 🚀
+      </p>
+
+      <!-- Custom Status -->
+      <div class="custom-status" id="customStatus" style="display:none"></div>
+
+      <!-- Badges -->
+      <div class="badges" id="badgeArea" style="display:none">
+        <span class="badge badge-purple"><i class="fa-solid fa-code fa-xs"></i> Developer</span>
+        <span class="badge badge-green"><i class="fa-solid fa-circle fa-xs"></i> <span id="badgeStatus">Online</span></span>
+        <span class="badge badge-blue"><i class="fa-solid fa-star fa-xs"></i> Member</span>
+      </div>
+
+
+      <!-- Clock + Weather Widget -->
+      <div class="cw-widget">
+        <!-- Left: Clock -->
+        <div class="cw-left">
+          <div class="cw-label"><div class="cw-label-dot"></div>Local Time</div>
+          <div class="cw-time" id="cwTime">--:--:--</div>
+          <div class="cw-date" id="cwDate">Loading...</div>
+        </div>
+        <div class="cw-divider"></div>
+        <!-- Right: Weather -->
+        <div class="cw-right">
+          <div class="cw-location">
+            <i class="fa-solid fa-location-dot cw-location-pin"></i>
+            <span id="cwCity">Chiang Mai, TH</span>
+          </div>
+          <div class="cw-temp-row">
+            <div class="cw-temp" id="cwTemp">--°</div>
+            <div class="cw-condition">
+              <div class="cw-condition-text" id="cwCondition">Loading...</div>
+              <div class="cw-condition-sub">Weather Data</div>
+            </div>
+            <div class="cw-weather-icon" id="cwIcon">⛅</div>
+          </div>
+          <div class="cw-details">
+            <div class="cw-detail-item hum">
+              <i class="fa-solid fa-droplet"></i>
+              <span id="cwHumidity">--%</span>
+            </div>
+            <div class="cw-detail-item wind">
+              <i class="fa-solid fa-wind"></i>
+              <span id="cwWind">-- km/h</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="pulse-dot"></div>
+        <span class="status-label">Status</span>
+        <span class="status-text" id="statusText">Loading...</span>
+        <div id="statusTagWrap"></div>
+      </div>
+
+      <!-- Activity Section -->
+      <div class="section-header">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:0.7;"></div>
+        <span class="section-label">Current Activity</span>
+      </div>
+
+      <div id="activityArea">
+        <div class="activity-card" id="skeletonActivity">
+          <div class="skeleton" style="width:56px;height:56px;border-radius:12px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skeleton" style="width:70%;height:13px;margin-bottom:7px;"></div>
+            <div class="skeleton" style="width:50%;height:11px;margin-bottom:5px;"></div>
+            <div class="skeleton" style="width:40%;height:10px;"></div>
+          </div>
+        </div>
+
+      <!-- Social Links Section -->
+      <div class="socials-section">
+        <div class="section-header">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:0.7;"></div>
+          <span class="section-label">Find Me</span>
+        </div>
+        <div class="socials-grid">
+          <a href="https://github.com/BGDESSQE" target="_blank" rel="noopener" class="social-link">
+            <i class="fab fa-github"></i>
+            <span>
+              <div>GitHub</div>
+              <div class="handle">BGDESSQE</div>
+            </span>
+          </a>
+          <a href="https://www.instagram.com/sittichok_bunsinchai?igsh=MWdubDc2dDNlMjh5dw==" target="_blank" rel="noopener" class="social-link">
+            <i class="fab fa-instagram"></i>
+            <span>
+              <div>Instagram</div>
+              <div class="handle">sittichok_bunsinchai</div>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>Real-time Discord Status via Lanyard</span>
+    <div class="footer-dot"></div>
+    <span id="wsDot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f5a623;vertical-align:middle;transition:background 0.3s,box-shadow 0.3s;"></span>
+    <span id="wsLabel">Connecting...</span>
+  </div>
+</div>
+
+<script>
+const USER_ID = '1142835721388957707';
+let elapsedTimers = [];
+let wsHeartbeat = null;
+let wsReconnectTimer = null;
+let ws = null;
+
+// ── STATUS HELPERS ──────────────────────────────────────────
+function statusClass(s) {
+  return s === 'online' ? 'online' : s === 'idle' ? 'idle' : s === 'dnd' ? 'dnd' : 'offline';
+}
+function statusLabel(s) {
+  return s === 'online' ? 'Online' : s === 'idle' ? 'Idle' : s === 'dnd' ? 'Do Not Disturb' : 'Offline';
+}
+function statusTagHTML(s) {
+  const cls = statusClass(s);
+  const lbl = statusLabel(s);
+  return `<span class="status-tag tag-${cls}"><span class="dot"></span>${lbl}</span>`;
+}
+
+// ── ELAPSED TIME ─────────────────────────────────────────────
+function getElapsed(startTime) {
+  if (!startTime) return '';
+  const diff = Math.floor((Date.now() - startTime) / 1000);
+  const h = Math.floor(diff / 3600);
+  const m = Math.floor((diff % 3600) / 60);
+  const s = diff % 60;
+  if (h > 0) return `${h}h ${m}m elapsed`;
+  if (m > 0) return `${m}m ${s}s elapsed`;
+  return `${s}s elapsed`;
+}
+
+// ── ACTIVITY ICON ─────────────────────────────────────────────
+function getActivityIcon(activity) {
+  if (!activity.assets?.large_image) return null;
+  const img = activity.assets.large_image;
+  if (img.startsWith('mp:external/')) {
+    const idx = img.indexOf('/https/');
+    if (idx !== -1) return 'https://' + img.slice(idx + 7);
+    const idx2 = img.indexOf('/http/');
+    if (idx2 !== -1) return 'http://' + img.slice(idx2 + 6);
+    return null;
+  }
+  if (activity.application_id) {
+    return `https://cdn.discordapp.com/app-assets/${activity.application_id}/${img}.png`;
+  }
+  return null;
+}
+
+// ── PROGRESS BAR ─────────────────────────────────────────────
+function progressHTML(timestamps) {
+  if (!timestamps?.start || !timestamps?.end) return '';
+  const total = timestamps.end - timestamps.start;
+  const elapsed = Date.now() - timestamps.start;
+  const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
+  const fmt = ms => {
+    const s = Math.floor(ms / 1000);
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m}:${sec.toString().padStart(2,'0')}`;
+  };
+  return `
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="progress-labels">
+        <span class="progress-time">${fmt(elapsed)}</span>
+        <span class="progress-time">${fmt(total)}</span>
+      </div>
+    </div>`;
+}
+
+// ── RENDER ACTIVITY ───────────────────────────────────────────
+function renderActivity(activity, idx) {
+  const isSpotify = activity.name === 'Spotify';
+  const icon = getActivityIcon(activity);
+  const timerId = `timer-act-${idx}`;
+  const iconHTML = icon
+    ? `<img src="${icon}" alt="" onerror="this.parentElement.innerHTML='🎮'" style="width:56px;height:56px;border-radius:12px;object-fit:cover;">`
+    : `<span style="font-size:24px;">${isSpotify ? '🎵' : '🎮'}</span>`;
+
+  const elapsed = activity.timestamps?.start
+    ? `<div class="activity-time"><i class="fa-regular fa-clock" style="font-size:9px;"></i><span id="${timerId}"></span></div>`
+    : '';
+
+  const prog = progressHTML(activity.timestamps);
+
+  if (isSpotify) {
+    let art = null;
+    const li = activity.assets?.large_image || '';
+    if (li.startsWith('spotify:')) {
+      art = `https://i.scdn.co/image/${li.replace('spotify:', '')}`;
+    } else if (li.startsWith('mp:external/')) {
+      art = getActivityIcon(activity);
+    }
+    return `
+      <div class="spotify-card">
+        ${art
+          ? `<img class="spotify-art" src="${art}" alt="" onerror="this.style.display='none'">`
+          : `<div class="spotify-art" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🎵</div>`}
+        <div class="spotify-info">
+          <div class="spotify-song">${activity.details || 'Unknown Track'}</div>
+          <div class="spotify-artist">${activity.state || 'Unknown Artist'}</div>
+          ${prog}
+        </div>
+        <div class="music-bars">
+          <div class="music-bar"></div><div class="music-bar"></div>
+          <div class="music-bar"></div><div class="music-bar"></div>
+          <div class="music-bar"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="activity-card">
+      <div class="activity-icon">${iconHTML}</div>
+      <div class="activity-info">
+        <div class="activity-name">${activity.name}</div>
+        ${activity.details ? `<div class="activity-detail">${activity.details}</div>` : ''}
+        ${activity.state ? `<div class="activity-state">${activity.state}</div>` : ''}
+        ${elapsed}
+        ${prog}
+      </div>
+    </div>`;
+}
+
+// ── RENDER PROFILE ────────────────────────────────────────────
+function renderProfile(data) {
+  const user = data.discord_user;
+  const status = data.discord_status;
+
+  // Avatar
+  const avatarURL = user.avatar
+    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=512`
+    : `https://cdn.discordapp.com/embed/avatars/${parseInt(user.discriminator || 0) % 5}.png`;
+  const img = document.getElementById('avatarImg');
+  if (img.src !== avatarURL) {
+    img.src = avatarURL;
+    img.onload = () => {
+      document.getElementById('avatarSkeleton').style.display = 'none';
+      img.style.display = 'block';
+    };
+    img.onerror = () => {
+      const sk = document.getElementById('avatarSkeleton');
+      sk.classList.remove('skeleton');
+      sk.style.cssText = 'background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:32px;';
+      sk.textContent = '👤';
+    };
+  }
+
+  // Status pip
+  document.getElementById('statusPip').className = `status-pip ${statusClass(status)}`;
+
+  // Name
+  document.getElementById('nameArea').innerHTML = `
+    <h1 class="display-name">${user.global_name || user.username}</h1>
+    <p class="username">@${user.username}</p>`;
+
+  // Bio
+  document.getElementById('bioText').style.display = 'block';
+
+  // Custom status (type 4)
+  const csEl = document.getElementById('customStatus');
+  const csActivity = data.activities?.find(a => a.type === 4);
+  if (csActivity && csActivity.state) {
+    csEl.style.display = 'flex';
+    const emoji = csActivity.emoji?.name ? `<span style="font-size:14px;">${csActivity.emoji.name}</span>` : '';
+    csEl.innerHTML = `${emoji}<span>${csActivity.state}</span>`;
+  } else {
+    csEl.style.display = 'none';
+  }
+
+  // Badges
+  document.getElementById('badgeArea').style.display = 'flex';
+  document.getElementById('badgeStatus').textContent = statusLabel(status);
+
+  // Status bar
+  document.getElementById('statusText').textContent = '';
+  document.getElementById('statusTagWrap').innerHTML = statusTagHTML(status);
+
+  // Activities (exclude type 4)
+  const activities = (data.activities || []).filter(a => a.type !== 4);
+  const area = document.getElementById('activityArea');
+
+  elapsedTimers.forEach(clearInterval);
+  elapsedTimers = [];
+
+  if (activities.length === 0) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">💤</div>
+        <p class="empty-text">No activity right now</p>
+      </div>`;
+  } else {
+    area.innerHTML = activities.map((a, i) => renderActivity(a, i)).join('');
+    activities.forEach((a, i) => {
+      if (a.timestamps?.start && !a.timestamps?.end) {
+        const el = document.getElementById(`timer-act-${i}`);
+        if (el) {
+          const tick = () => el.textContent = getElapsed(a.timestamps.start);
+          tick();
+          elapsedTimers.push(setInterval(tick, 1000));
+        }
+      }
+    });
+  }
+
+  setConnectionState('connected');
+}
+
+// ── CONNECTION STATE UI ───────────────────────────────────────
+function setConnectionState(state) {
+  const dot = document.getElementById('wsDot');
+  const label = document.getElementById('wsLabel');
+  if (!dot || !label) return;
+  const map = {
+    connecting: { color: '#f5a623', text: 'Connecting...' },
+    connected:  { color: '#3bca6d', text: 'Live' },
+    error:      { color: '#f04747', text: 'Reconnecting...' },
+  };
+  const s = map[state] || map.error;
+  dot.style.background = s.color;
+  dot.style.boxShadow = state === 'connected' ? `0 0 6px ${s.color}` : 'none';
+  label.textContent = s.text;
+}
+
+// ── WEBSOCKET (Lanyard Gateway) ───────────────────────────────
+function connectWS() {
+  if (ws) { ws.onclose = null; ws.close(); }
+  setConnectionState('connecting');
+
+  ws = new WebSocket('wss://api.lanyard.rest/socket');
+
+  ws.onopen = () => {
+    // Lanyard expects op:2 subscribe after receiving op:1 hello
+  };
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+
+    if (msg.op === 1) {
+      // Hello — start heartbeat
+      const interval = msg.d.heartbeat_interval;
+      clearInterval(wsHeartbeat);
+      wsHeartbeat = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ op: 3 }));
+      }, interval);
+
+      // Subscribe to user
+      ws.send(JSON.stringify({
+        op: 2,
+        d: { subscribe_to_id: USER_ID }
+      }));
+    }
+
+    if (msg.op === 0) {
+      // INIT_STATE or PRESENCE_UPDATE
+      if (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE') {
+        renderProfile(msg.d);
+      }
+    }
+  };
+
+  ws.onerror = () => setConnectionState('error');
+
+  ws.onclose = () => {
+    clearInterval(wsHeartbeat);
+    setConnectionState('error');
+    // Reconnect after 3s
+    wsReconnectTimer = setTimeout(connectWS, 3000);
+  };
+}
+
+
+// ── CLOCK ─────────────────────────────────────────────────────
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  const el = document.getElementById('cwTime');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+  const dateEl = document.getElementById('cwDate');
+  if (dateEl) dateEl.textContent = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── WEATHER (Open-Meteo, no API key needed) ───────────────────
+const WEATHER_ICONS = {
+  0:'☀️', 1:'🌤️', 2:'⛅', 3:'☁️',
+  45:'🌫️', 48:'🌫️',
+  51:'🌦️', 53:'🌦️', 55:'🌧️',
+  61:'🌧️', 63:'🌧️', 65:'🌧️',
+  71:'❄️', 73:'❄️', 75:'❄️',
+  80:'🌦️', 81:'🌧️', 82:'⛈️',
+  95:'⛈️', 96:'⛈️', 99:'⛈️'
+};
+const WEATHER_LABELS = {
+  0:'Clear Sky', 1:'Mainly Clear', 2:'Partly Cloudy', 3:'Overcast',
+  45:'Foggy', 48:'Icy Fog',
+  51:'Light Drizzle', 53:'Drizzle', 55:'Heavy Drizzle',
+  61:'Light Rain', 63:'Rain', 65:'Heavy Rain',
+  71:'Light Snow', 73:'Snow', 75:'Heavy Snow',
+  80:'Rain Showers', 81:'Heavy Showers', 82:'Violent Showers',
+  95:'Thunderstorm', 96:'Thunderstorm', 99:'Thunderstorm'
+};
+
+// Chiang Mai coordinates
+const LAT = 18.7883;
+const LON = 98.9853;
+
+async function fetchWeather() {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&wind_speed_unit=kmh&temperature_unit=celsius`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const c = data.current;
+    const code = c.weather_code;
+    const temp = Math.round(c.temperature_2m);
+    const humidity = Math.round(c.relative_humidity_2m);
+    const wind = Math.round(c.wind_speed_10m * 10) / 10;
+
+    const tempEl = document.getElementById('cwTemp');
+    const condEl = document.getElementById('cwCondition');
+    const iconEl = document.getElementById('cwIcon');
+    const humEl  = document.getElementById('cwHumidity');
+    const windEl = document.getElementById('cwWind');
+
+    if (tempEl) tempEl.textContent = `${temp}°`;
+    if (condEl) condEl.textContent = WEATHER_LABELS[code] || 'Unknown';
+    if (iconEl) iconEl.textContent = WEATHER_ICONS[code] || '🌡️';
+    if (humEl)  humEl.textContent  = `${humidity}%`;
+    if (windEl) windEl.textContent = `${wind} km/h`;
+  } catch(e) {
+    const condEl = document.getElementById('cwCondition');
+    if (condEl) condEl.textContent = 'Unavailable';
+    console.error('Weather fetch failed', e);
+  }
+}
+fetchWeather();
+setInterval(fetchWeather, 10 * 60 * 1000); // refresh every 10 min
+
+// ── INIT ──────────────────────────────────────────────────────
+connectWS();
+</script>
+</body>
+</html>
